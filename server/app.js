@@ -1,20 +1,32 @@
 const express = require('express');
 const fs = require('fs');
 const app = express();
+const datahandler = require('./datahandler');
+const csvconverter = require('./converter')
+
+
 
 app.use((req, res, next) => {
-// write your logging code here
-
+// datahandler.js pass, error logging
+try{
+console.log("Logging request", req);
+datahandler(req)
+} catch (err){console.error('Middleware logging error:', err)}
+next()
 });
 
 app.get('/', (req, res) => {
-// write your code to respond "ok" here
-
+// health check 200, 
+res.status(200).send("Server is healthy")
 });
 
 app.get('/logs', (req, res) => {
-// write your code to return a json object containing the log data here
-
+// pass to coverter.js
+try{
+    console.log('Grabbing logs');
+    csvconverter(req)
+    res.status(200).json(csvconverter())
+} catch (err){console.error("Converter conversion error:", err)}
 });
 
 module.exports = app;
